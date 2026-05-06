@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clasifica los Apoyos 🎯</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #f5f0e8;
+    --surface: #ffffff;
+    --accent: #c0392b;
+    --accent2: #2c3e50;
+    --accent3: #27ae60;
+    --text: #1a1a2e;
+    --muted: #7f8c8d;
+    --border: #ddd8cc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 1.5rem 1rem 3rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    color: var(--accent2);
+    letter-spacing: -1px;
+  }
+
+  header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
+
+  .instruction {
+    background: var(--accent2);
+    color: white;
+    text-align: center;
+    padding: .7rem 1rem;
+    border-radius: 10px;
+    font-size: .9rem;
+    margin-bottom: 1.5rem;
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .game-area {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  /* Cards to drag */
+  .cards-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+    min-height: 100px;
+    padding: 1rem;
+    background: white;
+    border-radius: 16px;
+    border: 2px dashed var(--border);
+  }
+
+  .support-card {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: .75rem 1rem;
+    cursor: grab;
+    transition: all .2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .4rem;
+    min-width: 110px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  .support-card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,.15); border-color: var(--accent); }
+  .support-card.dragging { opacity: .4; cursor: grabbing; }
+  .support-card.placed { opacity: .3; pointer-events: none; }
+
+  .card-label {
+    font-size: .8rem;
+    font-weight: 600;
+    color: var(--text);
+    text-align: center;
+  }
+
+  /* Drop zones */
+  .zones {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 540px) {
+    .zones { grid-template-columns: 1fr; }
+  }
+
+  .zone {
+    background: white;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 1rem;
+    min-height: 200px;
+    transition: all .2s;
+  }
+
+  .zone.drag-over {
+    border-color: var(--accent);
+    background: rgba(192,57,43,.05);
+    transform: scale(1.02);
+  }
+
+  .zone-header {
+    text-align: center;
+    margin-bottom .75rem;
+    padding-bottom: .75rem;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: .75rem;
+  }
+
+  .zone-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--accent2);
+  }
+
+  .zone-reactions {
+    font-size: .75rem;
+    color: var(--muted);
+    margin-top: .15rem;
+  }
+
+  .zone-diagram {
+    display: flex;
+    justify-content: center;
+    margin-top: .5rem;
+  }
+
+  .dropped-cards {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin-top: .75rem;
+  }
+
+  .dropped-item {
+    padding: .5rem .75rem;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 500;
+    text-align: center;
+    border: 1.5px solid transparent;
+  }
+
+  .dropped-item.correct-place {
+    background: rgba(39,174,96,.1);
+    border-color: #27ae60;
+    color: #1e8449;
+  }
+
+  .dropped-item.wrong-place {
+    background: rgba(192,57,43,.1);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .check-btn {
+    display: block;
+    margin: 1.5rem auto 0;
+    background: var(--accent2);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: .9rem 2.5rem;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+
+  .check-btn:hover { opacity: .85; }
+
+  .result-banner {
+    background: var(--accent2);
+    color: white;
+    text-align: center;
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-top: 1.5rem;
+    display: none;
+  }
+
+  .result-banner.show { display: block; }
+
+  .result-banner h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    margin-bottom: .5rem;
+  }
+
+  .result-banner p { font-size: .95rem; line-height: 1.5; opacity: .9; }
+
+  .reset-btn {
+    margin-top: 1rem;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: .7rem 1.5rem;
+    font-size: .95rem;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    cursor: pointer;
+  }
+
+  .score-inline {
+    font-size: 2rem;
+    font-weight: 800;
+    font-family: 'Syne', sans-serif;
+    color: #f0c040;
+    margin-bottom: .25rem;
+  }
+
+  .touch-hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: .8rem;
+    margin-bottom: .75rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Clasifica los Apoyos 🎯</h1>
+  <p>Arrastra cada elemento al tipo de apoyo correcto</p>
+</header>
+
+<div class="game-area">
+  <div class="instruction">
+    👆 Arrastra cada tarjeta a la columna del tipo de apoyo al que pertenece
+  </div>
+  <div class="touch-hint">📱 En móvil: toca y arrastra las tarjetas</div>
+
+  <div class="cards-pool" id="pool"></div>
+
+  <div class="zones">
+    <div class="zone" id="zone-rodillo" ondragover="onDragOver(event)" ondrop="onDrop(event,'rodillo')" ondragleave="onDragLeave(event)">
+      <div class="zone-header">
+        <div class="zone-diagram">
+          <svg width="70" height="55" viewBox="0 0 70 55">
+            <line x1="35" y1="5" x2="35" y2="25" stroke="#2c3e50" stroke-width="2.5"/>
+            <polygon points="35,25 22,45 48,45" fill="none" stroke="#4fc3f7" stroke-width="2"/>
+            <circle cx="35" cy="47" r="4" fill="#4fc3f7"/>
+            <line x1="18" y1="51" x2="52" y2="51" stroke="#4fc3f7" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="zone-title">🔵 RODILLO</div>
+        <div class="zone-reactions">1 reacción • solo perpendicular</div>
+      </div>
+      <div class="dropped-cards" id="dropped-rodillo"></div>
+    </div>
+
+    <div class="zone" id="zone-rotula" ondragover="onDragOver(event)" ondrop="onDrop(event,'rotula')" ondragleave="onDragLeave(event)">
+      <div class="zone-header">
+        <div class="zone-diagram">
+          <svg width="70" height="55" viewBox="0 0 70 55">
+            <line x1="35" y1="5" x2="35" y2="25" stroke="#2c3e50" stroke-width="2.5"/>
+            <polygon points="35,25 22,45 48,45" fill="none" stroke="#27ae60" stroke-width="2"/>
+            <line x1="18" y1="48" x2="52" y2="48" stroke="#27ae60" stroke-width="1.5"/>
+            <line x1="13" y1="54" x2="23" y2="48" stroke="#27ae60" stroke-width="1.5"/>
+            <line x1="25" y1="54" x2="35" y2="48" stroke="#27ae60" stroke-width="1.5"/>
+            <line x1="37" y1="54" x2="47" y2="48" stroke="#27ae60" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <div class="zone-title">🟢 RÓTULA</div>
+        <div class="zone-reactions">2 reacciones • Rx + Ry</div>
+      </div>
+      <div class="dropped-cards" id="dropped-rotula"></div>
+    </div>
+
+    <div class="zone" id="zone-empotramiento" ondragover="onDragOver(event)" ondrop="onDrop(event,'empotramiento')" ondragleave="onDragLeave(event)">
+      <div class="zone-header">
+        <div class="zone-diagram">
+          <svg width="70" height="55" viewBox="0 0 70 55">
+            <rect x="5" y="10" width="18" height="35" fill="#2a2d3a" stroke="#ef5350" stroke-width="1.5"/>
+            <line x1="0" y1="10" x2="0" y2="45" stroke="#ef5350" stroke-width="1"/>
+            <line x1="-5" y1="15" x2="0" y2="10" stroke="#ef5350" stroke-width="1.2"/>
+            <line x1="-5" y1="25" x2="0" y2="20" stroke="#ef5350" stroke-width="1.2"/>
+            <line x1="-5" y1="35" x2="0" y2="30" stroke="#ef5350" stroke-width="1.2"/>
+            <line x1="-5" y1="45" x2="0" y2="40" stroke="#ef5350" stroke-width="1.2"/>
+            <line x1="23" y1="27" x2="65" y2="27" stroke="#2c3e50" stroke-width="2.5"/>
+          </svg>
+        </div>
+        <div class="zone-title">🔴 EMPOTRAMIENTO</div>
+        <div class="zone-reactions">3 reacciones • Rx + Ry + M</div>
+      </div>
+      <div class="dropped-cards" id="dropped-empotramiento"></div>
+    </div>
+  </div>
+
+  <button class="check-btn" onclick="checkAnswers()">✅ Verificar respuestas</button>
+
+  <div class="result-banner" id="result-banner">
+    <div class="score-inline" id="score-display"></div>
+    <h2 id="result-title"></h2>
+    <p id="result-msg"></p>
+    <button class="reset-btn" onclick="resetGame()">🔄 Jugar de nuevo</button>
+  </div>
+</div>
+
+<script>
+const items = [
+  { id:'c1', label:'Permite rotación libre', correct:'rodillo', emoji:'🔄' },
+  { id:'c2', label:'Solo 1 reacción vertical', correct:'rodillo', emoji:'↕' },
+  { id:'c3', label:'Ejemplo: rueda sobre riel', correct:'rodillo', emoji:'🚂' },
+  { id:'c4', label:'Impide Rx y Ry, permite giro', correct:'rotula', emoji:'⚙️' },
+  { id:'c5', label:'Bisagra de puerta', correct:'rotula', emoji:'🚪' },
+  { id:'c6', label:'2 reacciones: Rx + Ry', correct:'rotula', emoji:'📐' },
+  { id:'c7', label:'No permite movimiento ni giro', correct:'empotramiento', emoji:'🚫' },
+  { id:'c8', label:'Genera momento flector (M)', correct:'empotramiento', emoji:'🌀' },
+  { id:'c9', label:'Base de poste de luz en concreto', correct:'empotramiento', emoji:'💡' },
+];
+
+const placement = {}; // id -> zone
+let dragging = null;
+
+function buildPool() {
+  const pool = document.getElementById('pool');
+  pool.innerHTML = '';
+  const shuffled = [...items].sort(() => Math.random() - .5);
+  shuffled.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'support-card';
+    card.id = 'card-' + item.id;
+    card.draggable = true;
+    card.innerHTML = `<span style="font-size:1.4rem">${item.emoji}</span><span class="card-label">${item.label}</span>`;
+    card.addEventListener('dragstart', e => {
+      dragging = item.id;
+      setTimeout(() => card.classList.add('dragging'), 0);
+    });
+    card.addEventListener('dragend', () => card.classList.remove('dragging'));
+
+    // Touch support
+    let startX, startY, clone;
+    card.addEventListener('touchstart', e => {
+      dragging = item.id;
+      const t = e.touches[0];
+      startX = t.clientX; startY = t.clientY;
+      clone = card.cloneNode(true);
+      clone.style.cssText = `position:fixed;z-index:9999;opacity:.85;pointer-events:none;width:${card.offsetWidth}px;`;
+      document.body.appendChild(clone);
+    }, {passive: true});
+
+    card.addEventListener('touchmove', e => {
+      e.preventDefault();
+      const t = e.touches[0];
+      if (clone) {
+        clone.style.left = (t.clientX - card.offsetWidth/2) + 'px';
+        clone.style.top = (t.clientY - card.offsetHeight/2) + 'px';
+      }
+      document.querySelectorAll('.zone').forEach(z => z.classList.remove('drag-over'));
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      const zone = el?.closest('.zone');
+      if (zone) zone.classList.add('drag-over');
+    }, {passive: false});
+
+    card.addEventListener('touchend', e => {
+      if (clone) { clone.remove(); clone = null; }
+      const t = e.changedTouches[0];
+      const el = document.elementFromPoint(t.clientX, t.clientY);
+      const zone = el?.closest('.zone');
+      document.querySelectorAll('.zone').forEach(z => z.classList.remove('drag-over'));
+      if (zone) {
+        const zoneId = zone.id.replace('zone-', '');
+        dropItem(dragging, zoneId);
+      }
+    });
+
+    pool.appendChild(card);
+  });
+}
+
+function onDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
+function onDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+
+function onDrop(e, zoneId) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (dragging) dropItem(dragging, zoneId);
+}
+
+function dropItem(itemId, zoneId) {
+  const item = items.find(i => i.id === itemId);
+  if (!item) return;
+
+  // Remove from previous zone if placed
+  if (placement[itemId]) {
+    const prev = document.getElementById('dropped-' + placement[itemId]);
+    const existing = prev?.querySelector(`[data-id="${itemId}"]`);
+    if (existing) existing.remove();
+  }
+
+  // Remove placed class from card
+  const card = document.getElementById('card-' + itemId);
+  if (card) card.classList.add('placed');
+
+  placement[itemId] = zoneId;
+
+  const dropped = document.getElementById('dropped-' + zoneId);
+  const div = document.createElement('div');
+  div.className = 'dropped-item';
+  div.dataset.id = itemId;
+  div.innerHTML = `${item.emoji} ${item.label}`;
+  dropped.appendChild(div);
+}
+
+function checkAnswers() {
+  let correct = 0;
+  items.forEach(item => {
+    const el = document.querySelector(`[data-id="${item.id}"]`);
+    if (!el) return;
+    if (placement[item.id] === item.correct) {
+      el.classList.add('correct-place');
+      correct++;
+    } else {
+      el.classList.add('wrong-place');
+    }
+  });
+
+  const placed = Object.keys(placement).length;
+  const banner = document.getElementById('result-banner');
+  banner.classList.add('show');
+
+  document.getElementById('score-display').textContent = `${correct}/${items.length}`;
+
+  let title, msg;
+  if (correct === items.length) {
+    title = '🏆 ¡Perfecto! ¡Lo lograste!';
+    msg = 'Clasificaste todos los apoyos correctamente. ¡Tienes claro el concepto de vínculos estructurales!';
+  } else if (correct >= 6) {
+    title = '👍 ¡Muy bien!';
+    msg = `Casi perfecto. Los marcados en rojo están en la columna incorrecta. Revisa sus características.`;
+  } else {
+    title = '📚 Sigue practicando';
+    msg = 'Repasa: Rodillo = 1 reacción, Rótula = 2 reacciones, Empotramiento = 3 reacciones.';
+  }
+
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-msg').textContent = msg;
+  banner.scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetGame() {
+  Object.keys(placement).forEach(k => delete placement[k]);
+  ['rodillo','rotula','empotramiento'].forEach(z => {
+    document.getElementById('dropped-' + z).innerHTML = '';
+  });
+  document.getElementById('result-banner').classList.remove('show');
+  buildPool();
+}
+
+buildPool();
+</script>
+</body>
+</html>

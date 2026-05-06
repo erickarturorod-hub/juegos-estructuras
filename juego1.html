@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Qué tipo de apoyo soy? 🏗️</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --accent: #f0c040;
+    --accent2: #4fc3f7;
+    --accent3: #ef5350;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --correct: #66bb6a;
+    --wrong: #ef5350;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem 1rem;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    color: var(--accent);
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+
+  header p {
+    color: var(--muted);
+    margin-top: .5rem;
+    font-size: .95rem;
+  }
+
+  .progress-bar {
+    width: 100%;
+    max-width: 640px;
+    height: 6px;
+    background: var(--surface);
+    border-radius: 99px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 99px;
+    transition: width .5s ease;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid #2a2d3a;
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 640px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.4);
+  }
+
+  .question-num {
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--accent);
+    margin-bottom: .75rem;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .question-text {
+    font-size: 1.15rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+  }
+
+  .diagram {
+    background: #0a0d14;
+    border-radius: 12px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  svg text { font-family: 'DM Sans', sans-serif; }
+
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .75rem;
+  }
+
+  .option-btn {
+    background: #0f1117;
+    border: 2px solid #2a2d3a;
+    color: var(--text);
+    border-radius: 12px;
+    padding: .9rem 1rem;
+    font-size: .95rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all .2s ease;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: rgba(102,187,106,.15);
+    color: var(--correct);
+  }
+
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: rgba(239,83,80,.15);
+    color: var(--wrong);
+  }
+
+  .feedback {
+    margin-top: 1.25rem;
+    padding: 1rem 1.25rem;
+    border-radius: 12px;
+    font-size: .9rem;
+    line-height: 1.5;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.correct-fb { background: rgba(102,187,106,.1); border: 1px solid rgba(102,187,106,.3); color: #a5d6a7; }
+  .feedback.wrong-fb { background: rgba(239,83,80,.1); border: 1px solid rgba(239,83,80,.3); color: #ef9a9a; }
+
+  .next-btn {
+    margin-top: 1.25rem;
+    width: 100%;
+    background: var(--accent);
+    color: #0f1117;
+    border: none;
+    border-radius: 12px;
+    padding: .9rem;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    cursor: pointer;
+    display: none;
+    transition: opacity .2s;
+  }
+
+  .next-btn:hover { opacity: .85; }
+  .next-btn.show { display: block; }
+
+  .score-card {
+    text-align: center;
+    padding: 2.5rem 2rem;
+  }
+
+  .score-emoji { font-size: 4rem; margin-bottom: 1rem; }
+
+  .score-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .score-label { color: var(--muted); margin-top: .25rem; }
+
+  .score-msg {
+    margin-top: 1.25rem;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .restart-btn {
+    margin-top: 1.75rem;
+    background: var(--accent2);
+    color: #0f1117;
+    border: none;
+    border-radius: 12px;
+    padding: .9rem 2rem;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    cursor: pointer;
+    transition: opacity .2s;
+  }
+
+  .restart-btn:hover { opacity: .85; }
+
+  .badge {
+    display: inline-block;
+    background: rgba(240,192,64,.15);
+    color: var(--accent);
+    border: 1px solid rgba(240,192,64,.3);
+    border-radius: 99px;
+    padding: .2rem .7rem;
+    font-size: .75rem;
+    font-weight: 700;
+    margin-left: .5rem;
+    vertical-align: middle;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>¿Qué tipo de apoyo soy? 🏗️</h1>
+  <p>Quiz interactivo de vínculos y apoyos estructurales</p>
+</header>
+
+<div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+
+<div class="card" id="quiz-card"></div>
+
+<script>
+const questions = [
+  {
+    num: 1,
+    text: "¿Cuántas reacciones tiene este apoyo? Observa el símbolo:",
+    diagram: `<svg width="220" height="120" viewBox="0 0 220 120">
+      <line x1="110" y1="20" x2="110" y2="70" stroke="#f0c040" stroke-width="3"/>
+      <polygon points="110,70 90,100 130,100" fill="none" stroke="#4fc3f7" stroke-width="2.5"/>
+      <circle cx="110" cy="103" r="5" fill="#4fc3f7"/>
+      <line x1="85" y1="108" x2="135" y2="108" stroke="#4fc3f7" stroke-width="2"/>
+      <line x1="80" y1="114" x2="90" y2="108" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="92" y1="114" x2="102" y2="108" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="104" y1="114" x2="114" y2="108" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="116" y1="114" x2="126" y2="108" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="128" y1="114" x2="138" y2="108" stroke="#4fc3f7" stroke-width="1.5"/>
+      <text x="110" y="15" text-anchor="middle" fill="#e8eaf0" font-size="11">↓ Carga</text>
+    </svg>`,
+    options: ["1 reacción", "2 reacciones", "3 reacciones", "4 reacciones"],
+    correct: 1,
+    feedback: {
+      correct: "✅ ¡Correcto! El apoyo de rodillo (rueda) solo tiene 1 reacción: perpendicular a la superficie. Puede moverse horizontalmente y girar libremente.",
+      wrong: "❌ Este es un apoyo de RODILLO. Tiene solo 1 reacción: la fuerza vertical perpendicular a la superficie. No puede resistir fuerzas horizontales."
+    }
+  },
+  {
+    num: 2,
+    text: "Este tipo de apoyo impide el movimiento en todas las direcciones pero PERMITE la rotación. ¿Cuál es?",
+    diagram: `<svg width="220" height="120" viewBox="0 0 220 120">
+      <line x1="110" y1="20" x2="110" y2="65" stroke="#f0c040" stroke-width="3"/>
+      <polygon points="110,65 90,95 130,95" fill="none" stroke="#66bb6a" stroke-width="2.5"/>
+      <line x1="85" y1="100" x2="135" y2="100" stroke="#66bb6a" stroke-width="2"/>
+      <line x1="80" y1="106" x2="90" y2="100" stroke="#66bb6a" stroke-width="1.5"/>
+      <line x1="92" y1="106" x2="102" y2="100" stroke="#66bb6a" stroke-width="1.5"/>
+      <line x1="104" y1="106" x2="114" y2="100" stroke="#66bb6a" stroke-width="1.5"/>
+      <line x1="116" y1="106" x2="126" y2="100" stroke="#66bb6a" stroke-width="1.5"/>
+      <line x1="128" y1="106" x2="138" y2="100" stroke="#66bb6a" stroke-width="1.5"/>
+      <text x="75" y="80" fill="#66bb6a" font-size="20">⇄</text>
+      <text x="148" y="45" fill="#66bb6a" font-size="20">↕</text>
+      <text x="105" y="58" fill="#e8eaf0" font-size="18">↻</text>
+    </svg>`,
+    options: ["Apoyo fijo (empotrado)", "Apoyo de rodillo", "Apoyo articulado (rótula)", "Vínculo barra"],
+    correct: 2,
+    feedback: {
+      correct: "✅ ¡Exacto! La RÓTULA o apoyo articulado tiene 2 reacciones (horizontal y vertical) pero permite que la estructura gire. ¡Como la articulación de tu rodilla!",
+      wrong: "❌ La respuesta es APOYO ARTICULADO (rótula). Impide movimiento en X e Y (2 reacciones), pero la estructura puede girar libremente en ese punto."
+    }
+  },
+  {
+    num: 3,
+    text: "Un EMPOTRAMIENTO es el apoyo más rígido. ¿Cuántas reacciones tiene?",
+    diagram: `<svg width="220" height="130" viewBox="0 0 220 130">
+      <rect x="30" y="20" width="25" height="90" fill="#2a2d3a" stroke="#4fc3f7" stroke-width="2"/>
+      <line x1="20" y1="20" x2="20" y2="110" stroke="#4fc3f7" stroke-width="1"/>
+      <line x1="14" y1="26" x2="20" y2="20" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="14" y1="38" x2="20" y2="32" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="14" y1="50" x2="20" y2="44" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="14" y1="62" x2="20" y2="56" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="14" y1="74" x2="20" y2="68" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="14" y1="86" x2="20" y2="80" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="14" y1="98" x2="20" y2="92" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="14" y1="110" x2="20" y2="104" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="55" y1="65" x2="160" y2="65" stroke="#f0c040" stroke-width="3"/>
+      <text x="165" y="55" fill="#ef5350" font-size="13">↕ Ry</text>
+      <text x="165" y="72" fill="#66bb6a" font-size="13">⇄ Rx</text>
+      <text x="165" y="89" fill="#f0c040" font-size="13">↺ M</text>
+    </svg>`,
+    options: ["1 reacción", "2 reacciones", "3 reacciones", "6 reacciones"],
+    correct: 2,
+    feedback: {
+      correct: "✅ ¡Perfecto! El empotramiento tiene 3 reacciones: fuerza horizontal (Rx), fuerza vertical (Ry) y un momento flector (M). No permite ni movimiento ni rotación.",
+      wrong: "❌ El EMPOTRAMIENTO tiene 3 reacciones: Rx (horizontal), Ry (vertical) y M (momento). Es el más rígido porque no permite ningún movimiento ni rotación."
+    }
+  },
+  {
+    num: 4,
+    text: "Una viga simplemente apoyada tiene una rótula en un extremo y un rodillo en el otro. ¿Cuántas reacciones totales tiene?",
+    diagram: `<svg width="280" height="100" viewBox="0 0 280 100">
+      <rect x="50" y="30" width="180" height="12" fill="#f0c040" rx="3"/>
+      <polygon points="50,42 33,72 67,72" fill="none" stroke="#66bb6a" stroke-width="2"/>
+      <line x1="28" y1="75" x2="72" y2="75" stroke="#66bb6a" stroke-width="2"/>
+      <circle cx="230" cy="75" r="6" fill="#4fc3f7"/>
+      <line x1="205" y1="80" x2="255" y2="80" stroke="#4fc3f7" stroke-width="2"/>
+      <line x1="200" y1="86" x2="210" y2="80" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="212" y1="86" x2="222" y2="80" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="224" y1="86" x2="234" y2="80" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="236" y1="86" x2="246" y2="80" stroke="#4fc3f7" stroke-width="1.5"/>
+      <line x1="248" y1="86" x2="258" y2="80" stroke="#4fc3f7" stroke-width="1.5"/>
+      <text x="50" y="25" text-anchor="middle" fill="#66bb6a" font-size="10">RÓTULA</text>
+      <text x="230" y="25" text-anchor="middle" fill="#4fc3f7" font-size="10">RODILLO</text>
+    </svg>`,
+    options: ["2 reacciones", "3 reacciones", "4 reacciones", "5 reacciones"],
+    correct: 1,
+    feedback: {
+      correct: "✅ ¡Correcto! Rótula (Rx + Ry) + Rodillo (Ry) = 3 reacciones totales. Esta combinación es la más usada en vigas porque la estructura es estáticamente determinada.",
+      wrong: "❌ Son 3 reacciones: la rótula aporta 2 (horizontal + vertical) y el rodillo solo 1 (vertical). Total = 3 reacciones. Esto la hace ESTÁTICAMENTE DETERMINADA."
+    }
+  },
+  {
+    num: 5,
+    text: "¿Qué pasa con una estructura que tiene MÁS reacciones que ecuaciones de equilibrio disponibles?",
+    diagram: `<svg width="260" height="90" viewBox="0 0 260 90">
+      <rect x="30" y="20" width="200" height="10" fill="#f0c040" rx="2"/>
+      <rect x="20" y="30" width="15" height="50" fill="#2a2d3a" stroke="#ef5350" stroke-width="2"/>
+      <rect x="225" y="30" width="15" height="50" fill="#2a2d3a" stroke="#ef5350" stroke-width="2"/>
+      <line x1="8" y1="30" x2="8" y2="80" stroke="#ef5350" stroke-width="1"/>
+      <line x1="2" y1="36" x2="8" y2="30" stroke="#ef5350" stroke-width="1.5"/>
+      <line x1="2" y1="48" x2="8" y2="42" stroke="#ef5350" stroke-width="1.5"/>
+      <line x1="2" y1="60" x2="8" y2="54" stroke="#ef5350" stroke-width="1.5"/>
+      <line x1="2" y1="72" x2="8" y2="66" stroke="#ef5350" stroke-width="1.5"/>
+      <line x1="2" y1="80" x2="8" y2="74" stroke="#ef5350" stroke-width="1.5"/>
+      <line x1="248" y1="30" x2="248" y2="80" stroke="#ef5350" stroke-width="1"/>
+      <line x1="248" y1="36" x2="254" y2="30" stroke="#ef5350" stroke-width="1.5"/>
+      <line x1="248" y1="48" x2="254" y2="42" stroke="#ef5350" stroke-width="1.5"/>
+      <line x1="248" y1="60" x2="254" y2="54" stroke="#ef5350" stroke-width="1.5"/>
+      <line x1="248" y1="72" x2="254" y2="66" stroke="#ef5350" stroke-width="1.5"/>
+      <line x1="248" y1="80" x2="254" y2="74" stroke="#ef5350" stroke-width="1.5"/>
+      <text x="130" y="55" text-anchor="middle" fill="#ef5350" font-size="11">2 empotramientos = 6 reacciones!</text>
+      <text x="130" y="70" text-anchor="middle" fill="#6b7280" font-size="10">Solo tenemos 3 ecuaciones</text>
+    </svg>`,
+    options: ["Es más segura", "Es hiperestática (indeterminada)", "Es imposible de construir", "Es isostática"],
+    correct: 1,
+    feedback: {
+      correct: "✅ ¡Muy bien! Cuando las reacciones superan las ecuaciones de equilibrio (ΣFx=0, ΣFy=0, ΣM=0), la estructura es HIPERESTÁTICA. Necesita métodos más avanzados para analizarla.",
+      wrong: "❌ La estructura se llama HIPERESTÁTICA o estáticamente indeterminada. Tiene más incógnitas (reacciones) que ecuaciones de equilibrio disponibles. No es mala, ¡es más robusta!"
+    }
+  },
+  {
+    num: 6,
+    text: "En la vida real, ¿cuál de estos objetos funciona más parecido a una RÓTULA estructural?",
+    diagram: `<svg width="260" height="80" viewBox="0 0 260 80">
+      <text x="130" y="45" text-anchor="middle" fill="#6b7280" font-size="13">Piensa en objetos cotidianos...</text>
+      <text x="130" y="65" text-anchor="middle" fill="#f0c040" font-size="22">🚪 🦿 🪝 🎡</text>
+    </svg>`,
+    options: ["Una pared de concreto", "La bisagra de una puerta", "Una cuerda tensada", "Un tornillo fijo"],
+    correct: 1,
+    feedback: {
+      correct: "✅ ¡Exacto! La bisagra de una puerta es perfecta: permite girar (rotación libre) pero impide que la puerta se salga del marco (traslación impedida). ¡Igual que una rótula!",
+      wrong: "❌ La BISAGRA DE UNA PUERTA es el mejor ejemplo. Permite rotación (la puerta gira) pero impide el movimiento traslacional (no se cae ni se mueve). ¡Es una rótula real!"
+    }
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+function renderQuestion() {
+  const q = questions[current];
+  const pct = (current / questions.length) * 100;
+  document.getElementById('progress').style.width = pct + '%';
+
+  document.getElementById('quiz-card').innerHTML = `
+    <div class="question-num">Pregunta ${q.num} de ${questions.length}</div>
+    <div class="question-text">${q.text}</div>
+    <div class="diagram">${q.diagram}</div>
+    <div class="options">
+      ${q.options.map((opt, i) => `<button class="option-btn" onclick="answer(${i})">${opt}</button>`).join('')}
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn" onclick="nextQuestion()">
+      ${current < questions.length - 1 ? 'Siguiente →' : 'Ver resultados →'}
+    </button>
+  `;
+  answered = false;
+}
+
+function answer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const btns = document.querySelectorAll('.option-btn');
+  const fb = document.getElementById('feedback');
+
+  btns.forEach(b => b.disabled = true);
+  btns[q.correct].classList.add('correct');
+
+  if (idx === q.correct) {
+    score++;
+    fb.className = 'feedback show correct-fb';
+    fb.innerHTML = q.feedback.correct;
+  } else {
+    btns[idx].classList.add('wrong');
+    fb.className = 'feedback show wrong-fb';
+    fb.innerHTML = q.feedback.wrong;
+  }
+
+  document.getElementById('next-btn').classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= questions.length) {
+    showScore();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showScore() {
+  document.getElementById('progress').style.width = '100%';
+  const pct = Math.round((score / questions.length) * 100);
+  let emoji, msg;
+  if (pct >= 83) { emoji = '🏆'; msg = '¡Excelente dominio del tema! Ya puedes analizar cualquier estructura con confianza.'; }
+  else if (pct >= 50) { emoji = '📐'; msg = 'Buen avance. Repasa los tipos de apoyos y sus reacciones, ¡ya casi lo tienes!'; }
+  else { emoji = '📚'; msg = 'Sigue estudiando. Recuerda: rodillo = 1 reacción, rótula = 2, empotramiento = 3.'; }
+
+  document.getElementById('quiz-card').innerHTML = `
+    <div class="score-card">
+      <div class="score-emoji">${emoji}</div>
+      <div class="score-num">${score}/${questions.length}</div>
+      <div class="score-label">${pct}% correcto</div>
+      <div class="score-msg">${msg}</div>
+      <button class="restart-btn" onclick="restart()">🔄 Intentar de nuevo</button>
+    </div>
+  `;
+}
+
+function restart() {
+  current = 0; score = 0;
+  renderQuestion();
+}
+
+renderQuestion();
+</script>
+</body>
+</html>
